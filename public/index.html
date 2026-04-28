@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GlucoGuide — Diabetes Management Assistant</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0e1117;
+      --surface: #161b27;
+      --surface2: #1d2435;
+      --border: #2a3347;
+      --accent: #4f9cf9;
+      --accent2: #38d9a9;
+      --text: #e8ecf4;
+      --text-muted: #7a8ba8;
+      --user-bubble: #1a3a5c;
+      --bot-bubble: #1a2436;
+      --danger: #ff6b6b;
+      --warning: #ffd43b;
+      --success: #38d9a9;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── HEADER ── */
+    header {
+      padding: 20px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-icon {
+      width: 40px; height: 40px;
+      background: linear-gradient(135deg, #4f9cf9, #38d9a9);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .logo-text h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.2rem;
+      font-weight: 400;
+      letter-spacing: 0.01em;
+    }
+
+    .logo-text p {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .status-dot {
+      width: 8px; height: 8px;
+      background: var(--success);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .status-text { font-size: 0.75rem; color: var(--text-muted); }
+
+    /* ── LAYOUT ── */
+    .app-container {
+      display: flex;
+      flex: 1;
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
+      gap: 0;
+    }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      width: 260px;
+      min-width: 260px;
+      padding: 24px 20px;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .sidebar-section h3 {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .quick-btn {
+      display: block;
+      width: 100%;
+      padding: 10px 14px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 300;
+      text-align: left;
+      cursor: pointer;
+      margin-bottom: 6px;
+      transition: all 0.2s ease;
+      line-height: 1.4;
+    }
+
+    .quick-btn:hover {
+      background: var(--border);
+      border-color: var(--accent);
+      transform: translateX(2px);
+    }
+
+    .range-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 8px;
+    }
+
+    .range-card .label {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+    }
+
+    .range-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 3px;
+    }
+
+    .range-row span:first-child {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .range-badge {
+      font-size: 0.72rem;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    .badge-good { background: rgba(56,217,169,0.15); color: var(--success); }
+    .badge-warn { background: rgba(255,212,59,0.15); color: var(--warning); }
+    .badge-bad  { background: rgba(255,107,107,0.15); color: var(--danger); }
+
+    /* ── CHAT AREA ── */
+    .chat-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    #chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 28px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      scroll-behavior: smooth;
+    }
+
+    #chat-messages::-webkit-scrollbar { width: 4px; }
+    #chat-messages::-webkit-scrollbar-track { background: transparent; }
+    #chat-messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+    .message {
+      display: flex;
+      gap: 12px;
+      max-width: 680px;
+      animation: fadeUp 0.3s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .message.user { align-self: flex-end; flex-direction: row-reverse; }
+
+    .avatar {
+      width: 34px; height: 34px;
+      border-radius: 8px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    .avatar.bot { background: linear-gradient(135deg, #4f9cf9, #38d9a9); }
+    .avatar.user { background: var(--user-bubble); border: 1px solid var(--border); }
+
+    .bubble {
+      padding: 14px 18px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      line-height: 1.65;
+      max-width: 90%;
+    }
+
+    .bubble.bot {
+      background: var(--bot-bubble);
+      border: 1px solid var(--border);
+      border-top-left-radius: 4px;
+      color: var(--text);
+    }
+
+    .bubble.user {
+      background: var(--user-bubble);
+      border: 1px solid rgba(79,156,249,0.2);
+      border-top-right-radius: 4px;
+      color: var(--text);
+    }
+
+    .bubble strong { color: var(--accent); font-weight: 500; }
+    .bubble em { color: var(--text-muted); font-style: normal; font-size: 0.82em; }
+
+    .typing-indicator {
+      display: flex;
+      gap: 5px;
+      padding: 14px 18px;
+      background: var(--bot-bubble);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      border-top-left-radius: 4px;
+      width: fit-content;
+    }
+
+    .typing-dot {
+      width: 6px; height: 6px;
+      background: var(--text-muted);
+      border-radius: 50%;
+      animation: bounce 1.2s infinite;
+    }
+
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes bounce {
+      0%, 60%, 100% { transform: translateY(0); }
+      30% { transform: translateY(-5px); }
+    }
+
+    /* ── INPUT AREA ── */
+    .input-area {
+      padding: 20px 32px 24px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .input-row {
+      display: flex;
+      gap: 12px;
+      align-items: flex-end;
+    }
+
+    #user-input {
+      flex: 1;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 18px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 300;
+      resize: none;
+      min-height: 48px;
+      max-height: 140px;
+      outline: none;
+      transition: border-color 0.2s;
+      line-height: 1.5;
+    }
+
+    #user-input:focus { border-color: var(--accent); }
+    #user-input::placeholder { color: var(--text-muted); }
+
+    #send-btn {
+      width: 48px; height: 48px;
+      background: linear-gradient(135deg, #4f9cf9, #38d9a9);
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+
+    #send-btn:hover { opacity: 0.85; transform: scale(1.04); }
+    #send-btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+
+    #send-btn svg { width: 20px; height: 20px; fill: white; }
+
+    .disclaimer {
+      text-align: center;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      margin-top: 10px;
+      letter-spacing: 0.02em;
+    }
+
+    /* ── WELCOME ── */
+    .welcome {
+      text-align: center;
+      padding: 48px 24px;
+      max-width: 480px;
+      margin: auto;
+    }
+
+    .welcome .icon { font-size: 3rem; margin-bottom: 16px; }
+
+    .welcome h2 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.6rem;
+      font-weight: 400;
+      margin-bottom: 10px;
+    }
+
+    .welcome p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      .sidebar { display: none; }
+      #chat-messages { padding: 20px 16px; }
+      .input-area { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🩸</div>
+    <div class="logo-text">
+      <h1>GlucoGuide</h1>
+      <p>Diabetes Management Assistant</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="status-dot"></div>
+    <span class="status-text">Groq API · Active</span>
+  </div>
+</header>
+
+<div class="app-container">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <h3>Quick Questions</h3>
+      <button class="quick-btn" onclick="sendQuick('What should my fasting blood sugar be?')">🎯 Fasting glucose targets</button>
+      <button class="quick-btn" onclick="sendQuick('My blood sugar is 250 mg/dL after eating. Is that dangerous?')">⚠️ Post-meal spike check</button>
+      <button class="quick-btn" onclick="sendQuick('What foods spike blood sugar the most?')">🍽️ Foods that spike sugar</button>
+      <button class="quick-btn" onclick="sendQuick('I feel shaky and dizzy. Could this be low blood sugar?')">💉 Hypoglycemia symptoms</button>
+      <button class="quick-btn" onclick="sendQuick('What is a good HbA1c level for a Type 2 diabetic?')">📊 HbA1c explained</button>
+      <button class="quick-btn" onclick="sendQuick('How does exercise affect blood sugar levels?')">🏃 Exercise & glucose</button>
+    </div>
+
+    <div class="sidebar-section">
+      <h3>Blood Sugar Ranges</h3>
+      <div class="range-card">
+        <div class="label">Fasting Glucose</div>
+        <div class="range-row"><span>Normal</span><span class="range-badge badge-good">70–99 mg/dL</span></div>
+        <div class="range-row"><span>Prediabetes</span><span class="range-badge badge-warn">100–125 mg/dL</span></div>
+        <div class="range-row"><span>Diabetes</span><span class="range-badge badge-bad">≥126 mg/dL</span></div>
+      </div>
+      <div class="range-card">
+        <div class="label">2-Hr Post-Meal</div>
+        <div class="range-row"><span>Normal</span><span class="range-badge badge-good">&lt;140 mg/dL</span></div>
+        <div class="range-row"><span>Prediabetes</span><span class="range-badge badge-warn">140–199 mg/dL</span></div>
+        <div class="range-row"><span>Diabetes</span><span class="range-badge badge-bad">≥200 mg/dL</span></div>
+      </div>
+      <div class="range-card">
+        <div class="label">HbA1c Target</div>
+        <div class="range-row"><span>Normal</span><span class="range-badge badge-good">&lt;5.7%</span></div>
+        <div class="range-row"><span>Prediabetes</span><span class="range-badge badge-warn">5.7–6.4%</span></div>
+        <div class="range-row"><span>Managed DM</span><span class="range-badge badge-warn">&lt;7%</span></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- CHAT -->
+  <div class="chat-wrapper">
+    <div id="chat-messages">
+      <div class="welcome" id="welcome-msg">
+        <div class="icon">🩺</div>
+        <h2>How can I help you today?</h2>
+        <p>Ask me about blood sugar levels, diabetes management, diet, medications, or lifestyle tips. I'm here to guide — not replace — your healthcare provider.</p>
+      </div>
+    </div>
+
+    <div class="input-area">
+      <div class="input-row">
+        <textarea id="user-input" placeholder="Ask about blood sugar, HbA1c, diet, symptoms…" rows="1"></textarea>
+        <button id="send-btn" onclick="sendMessage()">
+          <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+        </button>
+      </div>
+      <div class="disclaimer">⚕️ For informational purposes only · Always consult your doctor for medical decisions</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const messagesEl = document.getElementById('chat-messages');
+  const inputEl    = document.getElementById('user-input');
+  const sendBtn    = document.getElementById('send-btn');
+  let conversationHistory = [];
+
+  // Auto-resize textarea
+  inputEl.addEventListener('input', () => {
+    inputEl.style.height = 'auto';
+    inputEl.style.height = Math.min(inputEl.scrollHeight, 140) + 'px';
+  });
+
+  // Enter to send (Shift+Enter for newline)
+  inputEl.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  });
+
+  function sendQuick(text) {
+    inputEl.value = text;
+    sendMessage();
+  }
+
+  function appendMessage(role, text) {
+    const welcome = document.getElementById('welcome-msg');
+    if (welcome) welcome.remove();
+
+    const msg = document.createElement('div');
+    msg.className = `message ${role}`;
+
+    const avatar = document.createElement('div');
+    avatar.className = `avatar ${role}`;
+    avatar.textContent = role === 'bot' ? '🩺' : '👤';
+
+    const bubble = document.createElement('div');
+    bubble.className = `bubble ${role}`;
+    bubble.innerHTML = formatText(text);
+
+    msg.appendChild(avatar);
+    msg.appendChild(bubble);
+    messagesEl.appendChild(msg);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+    return bubble;
+  }
+
+  function formatText(text) {
+    return text
+      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*(.*?)\*/g, '<em>$1</em>')
+      .replace(/`(.*?)`/g, '<code style="background:rgba(79,156,249,0.1);padding:1px 5px;border-radius:3px;font-size:0.85em;color:#4f9cf9">$1</code>')
+      .replace(/\n\n/g, '</p><p style="margin-top:8px">')
+      .replace(/\n/g, '<br/>');
+  }
+
+  function showTyping() {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'message bot';
+    wrapper.id = 'typing-indicator';
+
+    const avatar = document.createElement('div');
+    avatar.className = 'avatar bot';
+    avatar.textContent = '🩺';
+
+    const ind = document.createElement('div');
+    ind.className = 'typing-indicator';
+    for (let i = 0; i < 3; i++) {
+      const d = document.createElement('div');
+      d.className = 'typing-dot';
+      ind.appendChild(d);
+    }
+
+    wrapper.appendChild(avatar);
+    wrapper.appendChild(ind);
+    messagesEl.appendChild(wrapper);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  }
+
+  function hideTyping() {
+    const t = document.getElementById('typing-indicator');
+    if (t) t.remove();
+  }
+
+  async function sendMessage() {
+    const text = inputEl.value.trim();
+    if (!text) return;
+
+    inputEl.value = '';
+    inputEl.style.height = 'auto';
+    sendBtn.disabled = true;
+
+    appendMessage('user', text);
+    conversationHistory.push({ role: 'user', content: text });
+
+    showTyping();
+
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          messages: conversationHistory,
+          temperature: 0.3,
+          top_p: 0.85
+        })
+      });
+
+      const data = await res.json();
+      hideTyping();
+
+      if (data.error) {
+        appendMessage('bot', '⚠️ Error: ' + data.error);
+      } else {
+        appendMessage('bot', data.reply);
+        conversationHistory.push({ role: 'assistant', content: data.reply });
+      }
+    } catch (err) {
+      hideTyping();
+      appendMessage('bot', '⚠️ Connection error. Make sure the server is running.');
+    }
+
+    sendBtn.disabled = false;
+    inputEl.focus();
+  }
+</script>
+</body>
+</html>
